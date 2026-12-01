@@ -15,7 +15,7 @@ Sweeper searches deployment configurations with a black-box optimizer. It turns 
 into a versioned `ReplaySpec`, sends that specification to an injected `RunnerFactory`, and returns
 ranked candidates or a Pareto front.
 
-The `aisimulate` package owns only backend-neutral simulation behavior. Optional feature packages
+The `aisim` package owns only backend-neutral simulation behavior. Optional feature packages
 can register a `SweepConfigProvider` that contributes search dimensions and materializes its part
 of a replay. Sweeper imports a provider only when its adapter name appears in the configuration.
 
@@ -35,14 +35,15 @@ of a replay. Sweeper imports a provider only when its adapter name appears in th
 `Sweeper` is the only public execution interface. Supply a replay runtime explicitly:
 
 ```python
-from aisimulate.sweeper import SmartSearchConfig, Sweeper
+from aisim.sweeper import SmartSearchConfig, Sweeper
 
 config = SmartSearchConfig.from_yaml("sweep.yaml")
 candidates = Sweeper(runner_factory=my_runner_factory).run(config)
 ```
 
-The standalone `python -m aisimulate.sweeper` command validates configuration but deliberately does
-not choose a replay implementation.
+For the public YAML contract and stack discovery, use `aisimulate recommend --config
+recommendation.yaml`. The `Sweeper` class remains available for callers that need the legacy Python
+SDK configuration and an explicitly injected runtime.
 
 ## Compatibility
 
@@ -50,5 +51,5 @@ not choose a replay implementation.
 - The runner advertises supported `ReplaySpec` versions, backend/topology pairs, and runtime hooks
   before a study starts.
 - Every `Sweeper.run` call owns fresh optimizer studies, result caches, runners, and worker pools.
-- KVBM search fields are rejected. The AI Simulate engine and replay path do not support those
+- KVBM search fields are rejected. The AISimulate engine and replay path do not support those
   fields and provide no adapter migration for the old host or disk offload settings.
